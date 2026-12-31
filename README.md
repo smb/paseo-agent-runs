@@ -10,6 +10,10 @@ paseo plugin install git:smb/paseo-agent-runs
 
 MIT licensed.
 
+## Sidebar
+
+Each workspace row shows the number of active runs. Turn it on or off as **Background runs** in the sidebar's Show menu.
+
 ## What is detected
 
 Any `codex exec` or `claude -p` process carrying the session's `PASEO_AGENT_ID` in its environment, no matter which agent, script or shell started it.

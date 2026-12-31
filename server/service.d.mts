@@ -10,4 +10,5 @@ export function createRunService(options: {
   now?: () => number;
 }): {
   listRuns(agentId: string, keepMs?: number): Promise<RunInfo[]>;
+  countActive(agentIds: string[]): Promise<number>;
 };

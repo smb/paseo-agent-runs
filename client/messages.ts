@@ -5,6 +5,8 @@ export const messages = defineTranslations({
     en: {
       runCount_one: "{{count}} run · {{active}} active",
       runCount_other: "{{count}} runs · {{active}} active",
+      activeRuns_one: "{{count}} active run",
+      activeRuns_other: "{{count}} active runs",
       openRuns: "Open background runs",
       backgroundRuns: "Background runs",
       active: "Active",
@@ -27,6 +29,8 @@ export const messages = defineTranslations({
     de: {
       runCount_one: "{{count}} Lauf · {{active}} aktiv",
       runCount_other: "{{count}} Läufe · {{active}} aktiv",
+      activeRuns_one: "{{count}} aktiver Lauf",
+      activeRuns_other: "{{count}} aktive Läufe",
       openRuns: "Hintergrundläufe öffnen",
       backgroundRuns: "Hintergrundläufe",
       active: "Aktiv",

@@ -193,5 +193,10 @@ export function createRunService({ exec, dataDir, now = Date.now, platform = pro
       right.lastActivityAt - left.lastActivityAt);
   }
 
-  return { listRuns, scan };
+  async function countActive(agentIds) {
+    const wanted = new Set(agentIds);
+    return (await cachedScan()).filter((run) => wanted.has(run.agentId)).length;
+  }
+
+  return { listRuns, countActive, scan };
 }

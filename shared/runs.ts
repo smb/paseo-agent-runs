@@ -29,6 +29,13 @@ const runInfo = z.object({
 
 export type RunInfo = z.infer<typeof runInfo>;
 
+export const countRunsRpc = defineRpc({
+  name: "runs.count",
+  permissions: ["workspace.read"],
+  input: z.object({ agentIds: z.array(z.string().max(256)).max(500) }),
+  output: z.object({ active: z.number() }),
+});
+
 export const listRunsRpc = defineRpc({
   name: "runs.list",
   permissions: ["workspace.read"],
