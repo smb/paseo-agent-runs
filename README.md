@@ -2,6 +2,14 @@
 
 Agent runs adds a composer pill to Paseo agent sessions that started headless coding agents in the background. Its popover shows each run's name, model, status, recent activity, log size, changed-file count and latest message.
 
+## Install
+
+```sh
+paseo plugin install git:smb/paseo-agent-runs
+```
+
+MIT licensed.
+
 ## What is detected
 
 Any `codex exec` or `claude -p` process carrying the session's `PASEO_AGENT_ID` in its environment, no matter which agent, script or shell started it.
