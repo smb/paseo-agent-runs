@@ -6,7 +6,7 @@ import { createPosixSystem } from "./posix.mjs";
 import { createWindowsSystem } from "./windows.mjs";
 
 const HISTORY_FILE = "runs.json";
-const HISTORY_WINDOW_MS = 2 * 60 * 60 * 1000;
+const DEFAULT_KEEP_MS = 15 * 60 * 1000;
 const LOG_READ_LIMIT = 4 * 1024 * 1024;
 const GIT_CACHE_MS = 3000;
 
@@ -136,7 +136,7 @@ export function createRunService({ exec, dataDir, now = Date.now, platform = pro
     record.latestMessage = log.latestMessage ?? record.latestMessage;
   }
 
-  async function listRuns(agentId) {
+  async function listRuns(agentId, keepMs = DEFAULT_KEEP_MS) {
     await (loading ??= load());
     const running = (await cachedScan()).filter((run) => run.agentId === agentId);
     const seen = new Set();
@@ -171,7 +171,7 @@ export function createRunService({ exec, dataDir, now = Date.now, platform = pro
         record.active = false;
         record.finishedAt = now();
       }
-      if (!record.active && now() - record.finishedAt > HISTORY_WINDOW_MS) {
+      if (!record.active && now() - record.finishedAt > keepMs) {
         records.delete(record.id);
         continue;
       }

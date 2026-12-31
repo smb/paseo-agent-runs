@@ -146,7 +146,7 @@ function stem(file) {
   const value = path.win32.basename(file)
     .replace(/\.[A-Za-z0-9]+$/, "")
     .replace(/[-_.](log|out|output|answer|antwort|result|last)$/i, "");
-  return /^(zz-|tmp)|^(log|out|output|answer|result|stdout|nohup|last)$/i.test(value) ? null : value || null;
+  return /^(zz-|tmp)|^(log|out|output|answer|antwort|result|stdout|nohup|last)$/i.test(value) ? null : value || null;
 }
 
 export function runName({ label, answerPath, tool }, { stdout, cwd }) {

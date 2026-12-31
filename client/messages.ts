@@ -18,6 +18,11 @@ export const messages = defineTranslations({
       loadError: "Could not read runs.",
       noMessage: "No agent message in the log",
       noLog: "Log unavailable",
+      settingsTitle: "Agent runs",
+      keepFinished: "Keep finished runs for",
+      minutes_one: "{{count}} minute",
+      minutes_other: "{{count}} minutes",
+      saveFailed: "Could not save this setting.",
     },
     de: {
       runCount_one: "{{count}} Lauf · {{active}} aktiv",
@@ -35,6 +40,11 @@ export const messages = defineTranslations({
       loadError: "Läufe konnten nicht gelesen werden.",
       noMessage: "Keine Agent-Nachricht im Log",
       noLog: "Log nicht verfügbar",
+      settingsTitle: "Agent-Läufe",
+      keepFinished: "Fertige Läufe anzeigen für",
+      minutes_one: "{{count}} Minute",
+      minutes_other: "{{count}} Minuten",
+      saveFailed: "Die Einstellung konnte nicht gespeichert werden.",
     },
   },
 });

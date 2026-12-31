@@ -9,5 +9,5 @@ export function createRunService(options: {
   dataDir?: string;
   now?: () => number;
 }): {
-  listRuns(agentId: string): Promise<RunInfo[]>;
+  listRuns(agentId: string, keepMs?: number): Promise<RunInfo[]>;
 };

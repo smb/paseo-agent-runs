@@ -45,6 +45,7 @@ test("picks output and session files and derives a name from them", () => {
   assert.match(files.session, /09-00-00-a/);
   assert.equal(runName({ tool: "codex" }, files), "review");
   assert.equal(runName({ tool: "codex", answerPath: "a/plan-answer.md" }, { cwd: "/w/x" }), "plan");
+  assert.equal(runName({ tool: "codex", answerPath: "antwort.md" }, { cwd: "/w/x" }), "x");
   assert.equal(runName({ tool: "codex", answerPath: "zz-a.tmp" }, { stdout: "/w/output.log", cwd: "/w/x" }), "x");
 });
 
