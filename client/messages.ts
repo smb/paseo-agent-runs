@@ -1,0 +1,40 @@
+import { defineTranslations } from "@getpaseo/plugin/client";
+
+export const messages = defineTranslations({
+  resources: {
+    en: {
+      runCount_one: "{{count}} run · {{active}} active",
+      runCount_other: "{{count}} runs · {{active}} active",
+      openRuns: "Open background runs",
+      backgroundRuns: "Background runs",
+      active: "Active",
+      success: "Done",
+      error: "Failed",
+      ended: "Ended",
+      files_one: "{{count}} changed file",
+      files_other: "{{count}} changed files",
+      filesUnknown: "File changes unavailable",
+      noRuns: "No runs for this agent yet.",
+      loadError: "Could not read runs.",
+      noMessage: "No agent message in the log",
+      noLog: "Log unavailable",
+    },
+    de: {
+      runCount_one: "{{count}} Lauf · {{active}} aktiv",
+      runCount_other: "{{count}} Läufe · {{active}} aktiv",
+      openRuns: "Hintergrundläufe öffnen",
+      backgroundRuns: "Hintergrundläufe",
+      active: "Aktiv",
+      success: "Fertig",
+      error: "Fehlgeschlagen",
+      ended: "Beendet",
+      files_one: "{{count}} geänderte Datei",
+      files_other: "{{count}} geänderte Dateien",
+      filesUnknown: "Dateiänderungen nicht verfügbar",
+      noRuns: "Für diesen Agenten gibt es noch keine Läufe.",
+      loadError: "Läufe konnten nicht gelesen werden.",
+      noMessage: "Keine Agent-Nachricht im Log",
+      noLog: "Log nicht verfügbar",
+    },
+  },
+});
