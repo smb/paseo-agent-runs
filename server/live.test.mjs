@@ -68,5 +68,5 @@ setTimeout(() => {}, 60000);
   assert.equal(byTool.codex?.latestMessage, "codex says hi");
   assert.equal(byTool.codex.name, "review");
   assert.equal(byTool.claude?.latestMessage, "claude says hi");
-  assert.equal(byTool.claude.name, process.platform === "win32" ? "claude" : "tidy");
+  assert.equal(byTool.claude.name, process.platform === "win32" ? path.basename(home) : "tidy");
 });
