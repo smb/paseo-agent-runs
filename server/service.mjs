@@ -9,6 +9,7 @@ const HISTORY_FILE = "runs.json";
 const DEFAULT_KEEP_MS = 15 * 60 * 1000;
 const LOG_READ_LIMIT = 4 * 1024 * 1024;
 const GIT_CACHE_MS = 3000;
+const FINISHED_GIT_CACHE_MS = 60_000;
 
 export function createRunService({ exec, dataDir, now = Date.now, platform = process.platform, home = homedir() }) {
   const records = new Map();
@@ -108,10 +109,10 @@ export function createRunService({ exec, dataDir, now = Date.now, platform = pro
     }
   }
 
-  async function changedFileCount(cwd) {
+  async function changedFileCount(cwd, maxAge) {
     if (!cwd) return null;
     const cached = gitCache.get(cwd);
-    if (cached && now() - cached.at < GIT_CACHE_MS) return cached.value;
+    if (cached && now() - cached.at < maxAge) return cached.value;
     let value = null;
     try {
       const { stdout } = await exec("git", ["--no-optional-locks", "-C", cwd, "status", "--short"], {
@@ -171,7 +172,7 @@ export function createRunService({ exec, dataDir, now = Date.now, platform = pro
         record.active = false;
         record.finishedAt = now();
       }
-      if (!record.active && now() - record.finishedAt > keepMs) {
+      if (!record.active && now() - record.finishedAt >= keepMs) {
         records.delete(record.id);
         continue;
       }
@@ -183,7 +184,8 @@ export function createRunService({ exec, dataDir, now = Date.now, platform = pro
         status: record.active ? "active" : (record.outcome ?? "ended"),
         lastActivityAt: record.lastActivityAt,
         logBytes: record.logBytes,
-        changedFileCount: await changedFileCount(record.cwd),
+        // Kept history can grow long, so finished runs ask git less often.
+        changedFileCount: await changedFileCount(record.cwd, record.active ? GIT_CACHE_MS : FINISHED_GIT_CACHE_MS),
         latestMessage: record.latestMessage,
       });
     }

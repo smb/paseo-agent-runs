@@ -1,17 +1,21 @@
 import { defineRpc, defineSettings } from "@getpaseo/plugin";
 import { z } from "zod";
-
-export const KEEP_MINUTES_CHOICES = [5, 15, 30, 60, 120];
-export const DEFAULT_KEEP_MINUTES = 15;
+import {
+  DEFAULT_KEEP_MINUTES,
+  KEEP_MODES,
+  MAX_KEEP_MINUTES,
+  MIN_KEEP_MINUTES,
+  migrateSettings,
+} from "./retention.mjs";
 
 export const runSettings = defineSettings({
   id: "run-settings",
   scope: "host",
-  version: 2,
-  // Version 1 held a script pattern that no longer exists.
-  migrate: () => ({}),
+  version: 3,
+  migrate: migrateSettings,
   schema: z.object({
-    keepMinutes: z.number().int().min(1).max(1440).default(DEFAULT_KEEP_MINUTES),
+    keepMode: z.enum(KEEP_MODES).default("timed"),
+    keepMinutes: z.number().int().min(MIN_KEEP_MINUTES).max(MAX_KEEP_MINUTES).default(DEFAULT_KEEP_MINUTES),
   }),
 });
 

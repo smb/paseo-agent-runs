@@ -22,7 +22,7 @@ Any `codex exec` or `claude -p` process carrying the session's `PASEO_AGENT_ID` 
 - **Messages and status:** the codex session file, or redirected output (JSON or plain text).
 - A `claude -p` run whose output goes into a pipe shows no messages.
 
-Finished runs stay visible for 15 minutes (change it under **Settings → Plugins → Agent runs**). A run is only remembered if the session was open in Paseo while it ran.
+Finished runs stay visible for 15 minutes. Under **Settings → Plugins → Agent runs** you can remove them immediately, keep them forever, or set any time from 1 to 10080 minutes (one week). A run is only remembered if the session was open in Paseo while it ran.
 
 Needs `ps` and `lsof` on macOS and Linux.
 
