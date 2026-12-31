@@ -34,3 +34,7 @@ Tested only with stand-in processes in CI, not with real Paseo, codex or claude.
 - Messages come from the session files in `~/.codex` and `~/.claude`, matched by working folder and start time. Runs started at the same moment in the same folder can be swapped.
 - Custom `CODEX_HOME` or `CLAUDE_CONFIG_DIR` folders are not found.
 - Names come from `claude --name`, the codex `-o` file or the working folder.
+
+## Author
+
+smb <smb@smb.wtf>
