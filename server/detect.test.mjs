@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  ancestorAgentId,
   findRuns,
+  parseWindowsProcesses,
   parseAgentIds,
   parseElapsedSeconds,
   parseLogTail,
@@ -58,6 +60,17 @@ test("reads outcome and last message from each log format", () => {
   ].join("\n")), { outcome: "success", latestMessage: "done" });
   assert.deepEqual(parseLogTail(line({ type: "result", is_error: false, result: "ok" })), { outcome: "success", latestMessage: "ok" });
   assert.deepEqual(parseLogTail("first\nlast\n"), { outcome: null, latestMessage: "last" });
+});
+
+test("reads Windows command lines and finds the agent ID in an ancestor", () => {
+  const command = '"C:\\Program Files\\nodejs\\node.exe" "C:\\x y\\codex.js" exec -C "C:\\my repo" -';
+  assert.equal(parseRun(command, "win32").cwdOption, "C:\\my repo");
+  assert.equal(parseRun("C:\\x\\claude.exe -p hello", "win32").tool, "claude");
+  const rows = parseWindowsProcesses(JSON.stringify([
+    { ProcessId: 1, ParentProcessId: 0, Started: 1, CommandLine: 'codex.exe app-server -c "set.PASEO_AGENT_ID=\\"abc-1\\""' },
+    { ProcessId: 2, ParentProcessId: 1, Started: 2, CommandLine: "codex.exe exec PASEO_AGENT_ID=from-prompt" },
+  ]));
+  assert.equal(ancestorAgentId(2, new Map(rows.map((row) => [row.pid, row]))), "abc-1");
 });
 
 test("parses elapsed time with day fields", () => {

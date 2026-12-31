@@ -20,4 +20,13 @@ Any `codex exec` or `claude -p` process carrying the session's `PASEO_AGENT_ID` 
 
 Finished runs stay visible for two hours. A run is only remembered if the session was open in Paseo while it ran.
 
-Needs `ps` and `lsof` (macOS or Linux; only tested on macOS).
+Needs `ps` and `lsof` on macOS and Linux.
+
+## Windows (experimental)
+
+Tested only with stand-in processes in CI, not with real Paseo, codex or claude. Windows does not expose another process's environment or open files without native code, so:
+
+- The agent ID must appear in the arguments of a parent process. That is the case for Paseo's codex agents; it is unverified for claude agents.
+- Messages come from the session files in `~/.codex` and `~/.claude`, matched by working folder and start time. Runs started at the same moment in the same folder can be swapped.
+- Custom `CODEX_HOME` or `CLAUDE_CONFIG_DIR` folders are not found.
+- Names come from `claude --name`, the codex `-o` file or the working folder.

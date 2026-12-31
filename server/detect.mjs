@@ -38,16 +38,23 @@ function isCodexExec(args) {
   return false;
 }
 
+// Windows quotes single parts of an argument; ps on macOS and Linux drops quotes entirely.
+function splitCommand(command, platform) {
+  if (platform !== "win32") return command.trim().split(/\s+/);
+  return (command.match(/(?:"(?:\\.|[^"\\])*"|[^\s"])+/g) ?? []).map((token) => token.replace(/(?<!\\)"/g, ""));
+}
+
 // Recognizes headless runs only; interactive sessions and the agent's own server process do not match.
-export function parseRun(command) {
-  let argv = command.trim().split(/\s+/);
-  if (path.basename(argv[0]) === "node") argv = argv.slice(1);
+export function parseRun(command, platform) {
+  let argv = splitCommand(command, platform);
+  const nameOf = (file) => path.win32.basename(file ?? "").toLowerCase().replace(/\.(js|exe)$/, "");
+  if (nameOf(argv[0]) === "node") argv = argv.slice(1);
   const program = argv[0] ?? "";
-  const base = path.basename(program).replace(/\.js$/, "");
+  const base = nameOf(program);
   const args = argv.slice(1);
   let tool = null;
   if (base === "codex" && isCodexExec(args)) tool = "codex";
-  else if ((base === "claude" || program.includes("claude-code/cli.js")) &&
+  else if ((base === "claude" || /claude-code[\\/]cli\.js$/.test(program)) &&
     (args.includes("-p") || args.includes("--print"))) tool = "claude";
   if (!tool) return null;
   return {
@@ -59,10 +66,10 @@ export function parseRun(command) {
   };
 }
 
-export function findRuns(rows) {
+export function findRuns(rows, platform) {
   const runs = new Map();
   for (const row of rows) {
-    const run = parseRun(row.command);
+    const run = parseRun(row.command, platform);
     if (run) runs.set(row.pid, { row, ...run, childPids: [] });
   }
   // A launcher and the binary it starts are one run.
@@ -84,6 +91,26 @@ export function parseAgentIds(output) {
     if (pid && match) ids.set(Number(pid[1]), match[1]);
   }
   return ids;
+}
+
+// Without access to other processes' environments, the ID has to come from an ancestor's arguments.
+export function ancestorAgentId(pid, rowsByPid) {
+  const visited = new Set([pid]);
+  let row = rowsByPid.get(rowsByPid.get(pid)?.ppid);
+  while (row && !visited.has(row.pid)) {
+    visited.add(row.pid);
+    const match = /(?:PASEO_AGENT_ID|callerAgentId)(?:=|%3D)[\\"']*([A-Za-z0-9_-]+)/.exec(row.command);
+    if (match) return match[1];
+    row = rowsByPid.get(row.ppid);
+  }
+  return null;
+}
+
+export function parseWindowsProcesses(output) {
+  if (!output.trim()) return [];
+  return [JSON.parse(output)].flat()
+    .filter((row) => row.CommandLine)
+    .map((row) => ({ pid: row.ProcessId, ppid: row.ParentProcessId, startedAt: row.Started, command: row.CommandLine }));
 }
 
 export function parseOpenFiles(output) {
@@ -109,21 +136,21 @@ export function selectFiles(files) {
     // Codex keeps its session file open; with subagents the oldest one is the run itself.
     session: regular
       .map((file) => file.name)
-      .filter((name) => /\/sessions\/.*\/rollout-[^/]*\.jsonl$/.test(name))
+      .filter((name) => /[\\/]sessions[\\/].*[\\/]rollout-[^\\/]*\.jsonl$/.test(name))
       .sort((left, right) => path.basename(left).localeCompare(path.basename(right)))[0] ?? null,
   };
 }
 
 function stem(file) {
   if (!file) return null;
-  const value = path.basename(file)
+  const value = path.win32.basename(file)
     .replace(/\.[A-Za-z0-9]+$/, "")
     .replace(/[-_.](log|out|output|answer|antwort|result|last)$/i, "");
   return /^(zz-|tmp)|^(log|out|output|answer|result|stdout|nohup|last)$/i.test(value) ? null : value || null;
 }
 
 export function runName({ label, answerPath, tool }, { stdout, cwd }) {
-  return label || stem(stdout) || stem(answerPath) || (cwd && path.basename(cwd)) || tool;
+  return label || stem(stdout) || stem(answerPath) || (cwd && path.win32.basename(cwd)) || tool;
 }
 
 const textOf = (content) => Array.isArray(content)

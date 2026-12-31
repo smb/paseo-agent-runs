@@ -1,25 +1,20 @@
 import { mkdir, open, readFile, rename, stat, writeFile } from "node:fs/promises";
+import { homedir } from "node:os";
 import path from "node:path";
-import {
-  findRuns,
-  parseAgentIds,
-  parseElapsedSeconds,
-  parseLogTail,
-  parseOpenFiles,
-  parseProcessTable,
-  runName,
-  selectFiles,
-} from "./detect.mjs";
+import { findRuns, parseLogTail, runName } from "./detect.mjs";
+import { createPosixSystem } from "./posix.mjs";
+import { createWindowsSystem } from "./windows.mjs";
 
 const HISTORY_FILE = "runs.json";
 const HISTORY_WINDOW_MS = 2 * 60 * 60 * 1000;
 const LOG_READ_LIMIT = 4 * 1024 * 1024;
-const SCAN_CACHE_MS = 1500;
 const GIT_CACHE_MS = 3000;
 
-export function createRunService({ exec, dataDir, now = Date.now }) {
+export function createRunService({ exec, dataDir, now = Date.now, platform = process.platform, home = homedir() }) {
   const records = new Map();
   const gitCache = new Map();
+  // Starting PowerShell is slow, so Windows scans less often.
+  const scanCacheMs = platform === "win32" ? 4000 : 1500;
   let loading = null;
   let scanCache = null;
   let saved = "";
@@ -54,45 +49,35 @@ export function createRunService({ exec, dataDir, now = Date.now }) {
 
   async function output(command, args) {
     try {
-      return (await exec(command, args, { timeout: 4000, maxBuffer: 8 * 1024 * 1024 })).stdout;
+      return (await exec(command, args, { timeout: 10_000, maxBuffer: 16 * 1024 * 1024 })).stdout;
     } catch (error) {
       // lsof exits 1 when one of the processes is already gone but still prints the others.
       return command === "lsof" ? String(error?.stdout ?? "") : "";
     }
   }
 
+  const system = platform === "win32"
+    ? createWindowsSystem({ output, home })
+    : createPosixSystem({ output, platform, now });
+
   async function scan() {
-    const rows = parseProcessTable(await output("ps", ["-Ao", "pid,ppid,etime,command"]));
-    const runs = findRuns(rows);
+    const rows = await system.processes();
+    const runs = findRuns(rows, platform);
     if (runs.length === 0) return [];
-    const pids = runs.map((run) => run.row.pid);
-    const environment = process.platform === "darwin"
-      ? ["-E", "-ww", "-o", "pid=,command=", "-p", pids.join(",")]
-      : ["eww", "-o", "pid=,command=", "-p", pids.join(",")];
-    const agentIds = parseAgentIds(await output("ps", environment));
-    const owned = runs.filter((run) => agentIds.has(run.row.pid));
-    if (owned.length === 0) return [];
-    const allPids = owned.flatMap((run) => [run.row.pid, ...run.childPids]);
-    const files = parseOpenFiles(await output("lsof", ["-a", "-p", allPids.join(","), "-Fftn"]));
-    const started = Math.floor(now() / 1000);
-    return owned.map((run) => {
-      const own = selectFiles(files.filter((file) => file.pid === run.row.pid));
-      const all = selectFiles(files.filter((file) => file.pid === run.row.pid || run.childPids.includes(file.pid)));
-      return {
-        pid: run.row.pid,
-        startedAt: (started - parseElapsedSeconds(run.row.elapsed)) * 1000,
-        agentId: agentIds.get(run.row.pid),
-        tool: run.tool,
-        model: run.model,
-        name: runName(run, own),
-        cwd: run.cwdOption && own.cwd ? path.resolve(own.cwd, run.cwdOption) : own.cwd,
-        logPath: all.session ?? own.stdout,
-      };
-    });
+    return (await system.inspect(runs, rows)).map(({ run, agentId, cwd, stdout, logPath }) => ({
+      pid: run.row.pid,
+      startedAt: run.row.startedAt,
+      agentId,
+      tool: run.tool,
+      model: run.model,
+      name: runName(run, { stdout, cwd }),
+      cwd,
+      logPath,
+    }));
   }
 
   function cachedScan() {
-    if (!scanCache || now() - scanCache.at >= SCAN_CACHE_MS) scanCache = { at: now(), result: scan() };
+    if (!scanCache || now() - scanCache.at >= scanCacheMs) scanCache = { at: now(), result: scan() };
     return scanCache.result;
   }
 

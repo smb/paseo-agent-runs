@@ -15,7 +15,7 @@
   ],
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "test": "node --test server/detect.test.mjs"
+    "test": "node --test server/detect.test.mjs server/live.test.mjs"
   },
   "devDependencies": {
     "@getpaseo/plugin": "0.23.0",
